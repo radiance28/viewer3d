@@ -36,9 +36,15 @@ jobs:
           gradle-version: 8.7
       - run: gradle assembleDebug --no-daemon
         working-directory: proj
-      - run: cp proj/app/build/outputs/apk/debug/app-debug.apk viewer3d.apk
+      - name: Копия APK и отпечаток подписи
+        run: |
+          cp proj/app/build/outputs/apk/debug/app-debug.apk viewer3d.apk
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner 2>/dev/null | tail -1)
+          FP=$($AS verify --print-certs viewer3d.apk 2>/dev/null | grep 'SHA-256' | head -1 || true)
+          echo "FP=${FP:-unknown}" >> $GITHUB_ENV
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Build ${{ github.run_number }}
+          body: "Подпись APK: ${{ env.FP }}"
           files: viewer3d.apk

@@ -11,6 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q viewer3d-android.zip -d proj
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,4 +30,3 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Build ${{ github.run_number }}
           files: viewer3d.apk
-          
